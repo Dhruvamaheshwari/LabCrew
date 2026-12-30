@@ -30,6 +30,23 @@ npm run dev                 # http://localhost:5173  (proxies /api -> :5000)
 
 Production build of the UI: `npm run build` in `client/` (static files in `client/dist`). Serve it behind the same origin as the API (reverse proxy `/api` to the server) so the HTTP-only cookie is first-party, set `NODE_ENV=production` and `COOKIE_SECURE=true`.
 
+### Deploy to Vercel
+This repository is configured as one Vercel project: the React app is built from `client/`, and `/api/*` is handled by the Express serverless function in `api/`. Keeping both on the same Vercel domain preserves the HTTP-only login cookie.
+
+1. Push the repository to GitHub and import it in Vercel with the repository root as the project root.
+2. Add these environment variables in **Project Settings → Environment Variables** for Production (and Preview if you use preview deployments):
+   - `MONGO_URI`: a reachable MongoDB Atlas connection string; allow Vercel's network access in Atlas (or use Atlas's `0.0.0.0/0` IP access rule if your deployment needs unrestricted serverless egress).
+   - `JWT_SECRET`: a private random value of at least 32 characters. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+   - `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD`, and optionally `SUPER_ADMIN_NAME` / `SUPER_ADMIN_EMAIL`: the initial Super Admin credentials. Use a unique strong password and change it after the first login.
+   - `CLIENT_URL`: your production frontend origin or custom domain, such as `https://your-project.vercel.app`. Vercel preview deployment URLs are allowed automatically.
+   - `COOKIE_SECURE=true`.
+3. Deploy. Vercel uses `vercel.json` to install the npm workspaces, build `client/`, serve its SPA routes, and route `/api/*` to the serverless Express handler.
+4. Verify `https://your-project.vercel.app/api/health`, then sign in and check the browser's network requests.
+
+Do not upload `.env` files or put secrets in `VITE_*` variables. Vercel environment variables are configured in the project dashboard; local `.env` files are for local development only. The optional `npm run seed --workspace=lab-staff-server` command **wipes the configured database**, so do not run it against production.
+
+Vercel functions do not keep the server's `setInterval` alive. Missed check-outs are checked when a serverless instance initializes; if they must be flagged on a fixed schedule, configure a secured Vercel Cron Job or external scheduler.
+
 ### Demo accounts (after `npm run seed`)
 | Role | Username | Password |
 |---|---|---|

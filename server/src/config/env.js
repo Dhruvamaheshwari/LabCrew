@@ -1,5 +1,10 @@
 import 'dotenv/config';
 
+const clientUrls = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((s) => s.trim());
+if (process.env.VERCEL_URL) clientUrls.push(`https://${process.env.VERCEL_URL}`);
+
 const required = ['MONGO_URI', 'JWT_SECRET'];
 for (const k of required) {
   if (!process.env[k]) {
@@ -19,7 +24,7 @@ export const env = {
   MONGO_URI: process.env.MONGO_URI,
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '12h',
-  CLIENT_URL: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim()),
+  CLIENT_URL: [...new Set(clientUrls)],
   COOKIE_SECURE: process.env.COOKIE_SECURE === 'true',
   SUPER_ADMIN: {
     name: process.env.SUPER_ADMIN_NAME || 'System Owner',
