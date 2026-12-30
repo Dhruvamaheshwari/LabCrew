@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 240 10% 9%;
+  --card: 0 0% 100%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 42%;
+  --border: 240 6% 90%;
+  --primary: 239 78% 58%;
+  --primary-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --success: 152 62% 33%;
+  --warning: 35 92% 45%;
+  --sidebar: 240 20% 98%;
+}
+.dark {
+  --background: 240 10% 6%;
+  --foreground: 240 10% 94%;
+  --card: 240 9% 9%;
+  --muted: 240 6% 14%;
+  --muted-foreground: 240 5% 62%;
+  --border: 240 6% 18%;
+  --primary: 239 84% 70%;
+  --primary-foreground: 240 10% 6%;
+  --destructive: 0 80% 62%;
+  --success: 152 55% 50%;
+  --warning: 38 92% 56%;
+  --sidebar: 240 10% 8%;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  body { @apply bg-background text-foreground font-sans antialiased text-sm; font-feature-settings: 'cv11', 'ss01'; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { @apply bg-border rounded-full; border: 2px solid transparent; background-clip: content-box; }
+}
+
+@layer components {
+  /* sweeping shine on hover for solid buttons */
+  .btn-shine::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%); background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .28) 50%, transparent 70%); transition: transform .6s ease; }
+  .btn-shine:hover::after { transform: translateX(120%); }
+  .btn-shine:where(.bg-card, .bg-primary\/10, [class*='hover:bg-muted'])::after { display: none; }
+  .app-bg { background-image: radial-gradient(60rem 30rem at 85% -10%, hsl(var(--primary) / .07), transparent 60%), radial-gradient(40rem 25rem at -10% 110%, hsl(var(--success) / .05), transparent 60%); }
+  .table-base { @apply w-full text-left text-sm; }
+  .table-base th { @apply px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-muted-foreground bg-muted/50 whitespace-nowrap; }
+  .table-base td { @apply px-4 py-3 border-t border-border align-middle; }
+  .table-base tbody tr:hover { @apply bg-muted/40; }
+}
+
+.recharts-tooltip-wrapper { outline: none; }
+.recharts-default-tooltip { background: hsl(var(--card)) !important; border: 1px solid hsl(var(--border)) !important; border-radius: 8px; font-size: 12px; }
+.recharts-cartesian-axis-tick-value { fill: hsl(var(--muted-foreground)); font-size: 11px; }
