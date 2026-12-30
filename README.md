@@ -31,7 +31,7 @@ npm run dev                 # http://localhost:5173  (proxies /api -> :5000)
 Production build of the UI: `npm run build` in `client/` (static files in `client/dist`). Serve it behind the same origin as the API (reverse proxy `/api` to the server) so the HTTP-only cookie is first-party, set `NODE_ENV=production` and `COOKIE_SECURE=true`.
 
 ### Deploy to Vercel
-This repository is configured as one Vercel project: the React app is built from `client/`, and `/api/*` is handled by the Express serverless function in `api/`. Keeping both on the same Vercel domain preserves the HTTP-only login cookie.
+This repository is configured as one Vercel project with two Vercel Services: the React app in `client/` and the Express API in `server/`. Vercel routes `/api/*` to the API service and other paths to the client service, keeping the HTTP-only login cookie same-origin.
 
 1. Push the repository to GitHub and import it in Vercel with the repository root as the project root.
 2. Add these environment variables in **Project Settings → Environment Variables** for Production (and Preview if you use preview deployments):
@@ -40,7 +40,7 @@ This repository is configured as one Vercel project: the React app is built from
    - `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD`, and optionally `SUPER_ADMIN_NAME` / `SUPER_ADMIN_EMAIL`: the initial Super Admin credentials. Use a unique strong password and change it after the first login.
    - `CLIENT_URL`: your production frontend origin or custom domain, such as `https://your-project.vercel.app`. Vercel preview deployment URLs are allowed automatically.
    - `COOKIE_SECURE=true`.
-3. Deploy. Vercel uses `vercel.json` to install the npm workspaces, build `client/`, serve its SPA routes, and route `/api/*` to the serverless Express handler.
+3. Keep the two detected applications grouped as a multi-service project; do not import either as a standalone project. Deploy using the repository root so Vercel reads `vercel.json`.
 4. Verify `https://your-project.vercel.app/api/health`, then sign in and check the browser's network requests.
 
 Do not upload `.env` files or put secrets in `VITE_*` variables. Vercel environment variables are configured in the project dashboard; local `.env` files are for local development only. The optional `npm run seed --workspace=lab-staff-server` command **wipes the configured database**, so do not run it against production.

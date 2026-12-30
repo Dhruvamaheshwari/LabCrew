@@ -1,8 +1,8 @@
-import app from '../server/src/app.js';
-import { connectDB } from '../server/src/config/db.js';
-import { ensureSuperAdmin } from '../server/src/services/bootstrap.service.js';
-import { getSettings } from '../server/src/services/settings.service.js';
-import { flagMissedCheckouts } from '../server/src/controllers/attendance.controller.js';
+import app from './app.js';
+import { connectDB } from './config/db.js';
+import { ensureSuperAdmin } from './services/bootstrap.service.js';
+import { getSettings } from './services/settings.service.js';
+import { flagMissedCheckouts } from './controllers/attendance.controller.js';
 
 let initialization;
 
