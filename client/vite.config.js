@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  // Build into <repo>/dist so Vercel finds it at the default output directory.
+  build: { outDir: '../dist', emptyOutDir: true },
   server: {
     port: 5173,
     // Same-origin in dev: the HTTP-only auth cookie just works.
