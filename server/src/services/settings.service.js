@@ -5,8 +5,11 @@ let cachedAt = 0;
 
 export async function getSettings() {
   if (cache && Date.now() - cachedAt < 15000) return cache;
-  let doc = await SystemSettings.findOne({ key: 'main' }).lean();
-  if (!doc) doc = (await SystemSettings.create({ key: 'main' })).toObject();
+  const doc = await SystemSettings.findOneAndUpdate(
+    { key: 'main' },
+    { $setOnInsert: { key: 'main' } },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  ).lean();
   cache = doc;
   cachedAt = Date.now();
   return doc;

@@ -30,6 +30,8 @@ export default async function handler(req, res) {
     return app(req, res);
   } catch (error) {
     console.error('API initialization failed:', error.message);
-    return res.status(503).json({ message: 'Service temporarily unavailable' });
+    res.statusCode = 503;
+    res.setHeader('content-type', 'application/json; charset=utf-8');
+    return res.end(JSON.stringify({ message: 'Service temporarily unavailable' }));
   }
 }
